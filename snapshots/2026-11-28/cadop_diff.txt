@@ -1,0 +1,8 @@
+### Relatorio_cadop.csv (snapshots/2026-11-26 → snapshots/2026-11-28): 1100 → 1101; entraram 1, saíram 0, alterados 4
+  + 425125 VELUNOR ADMINISTRADORA DE BENEFÍCIOS LTDA 2026-11-25 
+  campos alterados: {'REGIAO_DE_COMERCIALIZACAO': 2, 'TELEFONE': 1, 'FAX': 1, 'ENDERECO_ELETRONICO': 1, 'NOME_FANTASIA': 1}
+  ~ 319180 {'REGIAO_DE_COMERCIALIZACAO': ('6', '5')}
+  ~ 342611 {'REGIAO_DE_COMERCIALIZACAO': ('2', '1')}
+  ~ 352331 {'TELEFONE': ('21851130', '21851001'), 'FAX': ('21851283', ''), 'ENDERECO_ELETRONICO': ('relacionamento.ans@cabesp.com.br', 'jur.regulatorio@cabesp.com.br')}
+  ~ 416410 {'NOME_FANTASIA': ('ODONTOPLAN BH', 'SOCIOODONTO')}
+### Relatorio_cadop_canceladas.csv: sem versão nova em snapshots/2026-11-28
