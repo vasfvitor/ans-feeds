@@ -1,0 +1,8 @@
+### Relatorio_cadop.csv (snapshots/2026-11-28 → snapshots/2026-12-02): 1101 → 1101; entraram 0, saíram 0, alterados 3
+  campos alterados: {'REPRESENTANTE': 1, 'CARGO_REPRESENTANTE': 1, 'ENDERECO_ELETRONICO': 1, 'LOGRADOURO': 1, 'NUMERO': 1, 'COMPLEMENTO': 1, 'CEP': 1}
+  ~ 335614 {'REPRESENTANTE': ('MAELY GUILHERME BOTELHO COELHO FILHO', 'PRISCILA BUTERI VALENTIM SILVA'), 'CARGO_REPRESENTANTE': ('DIRETOR ADMINISTRATIVO FINANCEIRO', 'PRESIDENTE')}
+  ~ 414905 {'ENDERECO_ELETRONICO': ('raphaelcavalcante@sabinsinai.com.br', 'raphael.cavalcante@vitaplanodesaude.com.br')}
+  ~ 418374 {'LOGRADOURO': ('SETOR DE HABITAÇÕES COLETIVAS GEMINADAS ', 'Setor Comercial Norte - SCN - Edifício C'), 'NUMERO': ('QUADRA 704/705', 'Quadra 4'), 'COMPLEMENTO': ('BLOCO C, LOJA 48', 'Bloco B, 7º andar - Sala 704-B'), 'CEP': ('70730630', '70714900')}
+### Relatorio_cadop_canceladas.csv (snapshots/2026-11-26 → snapshots/2026-12-02): 3086 → 3086; entraram 0, saíram 0, alterados 1
+  campos alterados: {'REPRESENTANTE': 1, 'CARGO_REPRESENTANTE': 1}
+  ~ 410179 {'REPRESENTANTE': ('SOCIEDADE DE ADVOGADOS FONTANO E MENEZES - 18.233.', 'ADMINISTRADOR JUDICIAL NÃO NOMEADO - PROCESSO Nº: '), 'CARGO_REPRESENTANTE': ('ADMINISTRADORA JUDICIAL', '')}
