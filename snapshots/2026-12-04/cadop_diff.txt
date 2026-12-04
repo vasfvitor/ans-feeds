@@ -1,0 +1,6 @@
+### Relatorio_cadop.csv (snapshots/2026-12-03 → snapshots/2026-12-04): 1100 → 1100; entraram 0, saíram 0, alterados 3
+  campos alterados: {'REGIAO_DE_COMERCIALIZACAO': 2, 'DDD': 1, 'TELEFONE': 1, 'ENDERECO_ELETRONICO': 1, 'REPRESENTANTE': 1, 'CARGO_REPRESENTANTE': 1}
+  ~ 352331 {'REGIAO_DE_COMERCIALIZACAO': ('2', '1')}
+  ~ 417343 {'DDD': ('21', ''), 'TELEFONE': ('28413286', ''), 'ENDERECO_ELETRONICO': ('ECS_A@YAHOO.COM', 'alecordeiro.adv@gmail.com'), 'REPRESENTANTE': ('EDINOR CONCEIÇÃO SILVA', 'ALEXANDRE LUIZ CORDEIRO'), 'CARGO_REPRESENTANTE': ('REPRESENTANTE', 'ADMINISTRADOR')}
+  ~ 423858 {'REGIAO_DE_COMERCIALIZACAO': ('5', '4')}
+### Relatorio_cadop_canceladas.csv: sem versão nova em snapshots/2026-12-04
