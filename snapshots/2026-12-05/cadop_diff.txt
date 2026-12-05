@@ -1,0 +1,8 @@
+### Relatorio_cadop.csv (snapshots/2026-12-04 → snapshots/2026-12-05): 1100 → 1099; entraram 0, saíram 1, alterados 1
+  - 423653 DR DIA PLANOS ODONTOLOGICOS E SAUDE LTDA
+  campos alterados: {'NOME_FANTASIA': 1}
+  ~ 421421 {'NOME_FANTASIA': ('', 'VERA CRUZ PLANO DE SAUDE')}
+### Relatorio_cadop_canceladas.csv (snapshots/2026-12-03 → snapshots/2026-12-05): 3087 → 3088; entraram 1, saíram 0, alterados 1
+  + 423653 DR DIA PLANOS ODONTOLOGICOS E SAUDE LTDA 2026-09-18 Alternat. à Liquidação - Deliberação de Diretoria Colegiada
+  campos alterados: {'REPRESENTANTE': 1, 'CARGO_REPRESENTANTE': 1}
+  ~ 410179 {'REPRESENTANTE': ('ADMINISTRADOR JUDICIAL NÃO NOMEADO - PROCESSO Nº: ', 'SOCIEDADE DE ADVOGADOS FONTANO E MENEZES - 18.233.'), 'CARGO_REPRESENTANTE': ('', 'ADMINISTRADOR JUDICIAL')}
