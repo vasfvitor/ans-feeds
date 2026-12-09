@@ -304,45 +304,211 @@ def _br(dia: str) -> str:
     return date.fromisoformat(dia).strftime("%d/%m/%Y")
 
 
-def fora(root: Path) -> list[str]:
-    """The series the ANS stopped updating, in plain words, each with the last period it holds and
-    the day of the copy read (or of the check by hand). A series with no stored copy is left out."""
+class Periodo(NamedTuple):
+    """The newest period of a series the pages show: a stopped series is measured against it."""
+
+    freq: str  # "mes" or "trimestre"
+    ordem: int  # months (or quarters) counted from year 0, so consecutive periods differ by 1
+    frase: str  # how the sentence of a stopped series names it
+
+
+def _ordem_mes(competencia: str) -> int:
+    ano, mes = competencia.split("-")[:2]
+    return int(ano) * 12 + int(mes) - 1
+
+
+def _ordem_trimestre(tri: str) -> int:
+    ano, n = _ordem_tri(tri)
+    return ano * 4 + n - 1
+
+
+def _mes_por_extenso(competencia: str) -> str:
+    ano, mes = competencia.split("-")[:2]
+    return f"{MESES[int(mes) - 1]} de {ano}"
+
+
+def _trimestre_por_extenso(tri: str, com_ano: bool = True) -> str:
+    ano, n = _ordem_tri(tri)
+    meses = f"{MESES[3 * n - 3]} a {MESES[3 * n - 1]}"
+    return f"{meses} de {ano}" if com_ano else meses
+
+
+def _lista(itens: list[str]) -> str:
+    return itens[0] if len(itens) == 1 else ", ".join(itens[:-1]) + " e " + itens[-1]
+
+
+def _trimestres_ausentes(tris: list[str]) -> str:
+    """'de abril a junho e de julho a setembro de 2024': the quarters in `tris` order, the year
+    said once when they share it."""
+    um_ano = len({t[2:] for t in tris}) == 1
+    partes = [f"de {_trimestre_por_extenso(t, com_ano=not um_ano)}" for t in tris]
+    if um_ano:
+        partes[-1] += f" de {tris[0][2:]}"
+    return _lista(partes)
+
+
+NOME_IGR = "Índice Geral de Reclamações (IGR)"
+NOME_RESSARCIMENTO = "índice de efetivo pagamento do ressarcimento ao SUS"
+
+
+def referencias(
+    competencia_igr: str | None, trimestre_igr: str | None, competencia_ressarcimento: str | None
+) -> list[Periodo]:
+    """The current series of each frequency: the newest month of the IGR and of the SUS
+    reimbursement index, and the newest closed quarter of the IGR (all three months in the file)."""
     out = []
+    if competencia_igr:
+        out.append(
+            Periodo(
+                "mes",
+                _ordem_mes(competencia_igr),
+                f"o último mês do {NOME_IGR} é {_mes_por_extenso(competencia_igr)}",
+            )
+        )
+    if competencia_ressarcimento:
+        out.append(
+            Periodo(
+                "mes",
+                _ordem_mes(competencia_ressarcimento),
+                f"o último mês do {NOME_RESSARCIMENTO} é"
+                f" {_mes_por_extenso(competencia_ressarcimento)}",
+            )
+        )
+    if trimestre_igr:
+        out.append(
+            Periodo(
+                "trimestre",
+                _ordem_trimestre(trimestre_igr),
+                f"o último trimestre completo do {NOME_IGR} é o de"
+                f" {_trimestre_por_extenso(trimestre_igr)}",
+            )
+        )
+    return out
+
+
+def _ultimo_trimestre(recl: dict[str, list[dict]]) -> str | None:
+    """The quarter of the complaint index: every operator's entry has the same one."""
+    return next((lst[0]["trimestre"] for lst in recl.values() if lst), None)
+
+
+def _ultima_competencia(ress: dict[str, dict]) -> str | None:
+    return max((c for r in ress.values() if (c := r["competencia"])), default=None)
+
+
+def _url(root: Path, dia: str, nome: str) -> str:
+    """The source URL of `nome`: from ESTADO.tsv, else from the FONTES.tsv of the copy's day."""
+    if url := ev.source_url(root, nome):
+        return url
+    fontes = root / dia / "FONTES.tsv"
+    if fontes.is_file():
+        for line in fontes.read_text(encoding="utf-8").splitlines():
+            cols = line.split("\t")
+            if cols[0] == nome and len(cols) > 1:
+                return cols[1]
+    return ""
+
+
+def fora_itens(root: Path, refs: list[Periodo] | None = None) -> list[dict]:
+    """The series the ANS stopped updating: [{assunto, texto, url, ultimo}].
+
+    A series counts as stopped when its newest period is more than one period behind the newest
+    period of the current series of the same frequency (`referencias`; without `refs`, read from the
+    copy): the resolution rate and the penalties (by the month of the last decision) against the
+    IGR and SUS reimbursement months, the coverage guarantee against the IGR's closed quarter. A
+    series that resumed is left out, and so is one with no stored copy or nothing to compare with.
+    `texto` names the last period, the day of the copy read (or of the check by hand), the period
+    compared with, and, for the coverage guarantee, the quarters missing between the first and the
+    last in the file.
+    """
+    if refs is None:
+        recl = reclamacoes(root)
+        ress, _ = ressarcimento(root)
+        refs = referencias(
+            recl.competencia, _ultimo_trimestre(recl.por_operadora), _ultima_competencia(ress)
+        )
+    candidatos = []  # (assunto, freq, ordem, ultimo, url, texto without the comparison)
     versoes = snapshots.versions(root, TR)
     if versoes:
         dia, path = versoes[-1]
         if meses := [c for r in ev.rows(path) if (c := r["CD_COMPETENCIA"].strip())]:
-            ano, mes = max(meses).split("-")
-            out.append(
-                f"Taxa de resolutividade: o último mês no arquivo da ANS é"
-                f" {MESES[int(mes) - 1]} de {ano} (cópia coletada em {_br(dia)})."
+            ultimo = max(meses)
+            candidatos.append(
+                (
+                    "taxa_de_resolutividade",
+                    "mes",
+                    _ordem_mes(ultimo),
+                    ultimo,
+                    _url(root, dia, TR),
+                    "Taxa de resolutividade: o último mês no arquivo da ANS (cópia coletada em"
+                    f" {_br(dia)}) é {_mes_por_extenso(ultimo)}",
+                )
             )
     versoes = snapshots.versions(root, GARANTIA)
     if versoes:
         dia, path = versoes[-1]
-        if fins := [f for r in ev.rows(path) if (f := r["DT_FIM_COMPETENCIA"].strip())]:
-            fim = date.fromisoformat(max(fins))
-            out.append(
-                "Garantia de atendimento: o último trimestre no arquivo da ANS é o de"
-                f" {MESES[fim.month - 3]} a {MESES[fim.month - 1]} de {fim.year}"
-                f" (cópia coletada em {_br(dia)})."
+        fins = {f for r in ev.rows(path) if (f := r["DT_FIM_COMPETENCIA"].strip())}
+        if fins:
+            ordens = {_ordem_trimestre(trimestre(f[:7])) for f in fins}
+            ultimo = trimestre(max(fins)[:7])
+            ausentes = [
+                f"{o % 4 + 1}T{o // 4}" for o in range(min(ordens), max(ordens)) if o not in ordens
+            ]
+            texto = (
+                "Garantia de atendimento: o último trimestre no arquivo da ANS (cópia coletada em"
+                f" {_br(dia)}) é o de {_trimestre_por_extenso(ultimo)}"
             )
-    out.append(
-        "Penalidades aplicadas: a última decisão no arquivo da ANS é de"
-        f" {_br(PENALIDADES['ultima_decisao'])} (conferido em {_br(PENALIDADES['conferido_em'])})."
+            if ausentes:
+                artigo = "o" if len(ausentes) == 1 else "os"
+                texto += f", e o arquivo não traz {artigo} {_trimestres_ausentes(ausentes)}"
+            candidatos.append(
+                (
+                    "garantia_de_atendimento",
+                    "trimestre",
+                    _ordem_trimestre(ultimo),
+                    ultimo,
+                    _url(root, dia, GARANTIA),
+                    texto,
+                )
+            )
+    decisao = PENALIDADES["ultima_decisao"]
+    candidatos.append(
+        (
+            "penalidades",
+            "mes",
+            _ordem_mes(decisao),
+            decisao,
+            PENALIDADES["url"],
+            "Penalidades aplicadas: a última decisão no arquivo da ANS (conferido em"
+            f" {_br(PENALIDADES['conferido_em'])}) é de {_br(decisao)}",
+        )
     )
+    out = []
+    for assunto, freq, ordem, ultimo, url, texto in candidatos:
+        ref = max((p for p in refs if p.freq == freq), key=lambda p: p.ordem, default=None)
+        if ref is None or ref.ordem - ordem <= 1:
+            continue
+        out.append(
+            {"assunto": assunto, "texto": f"{texto}; {ref.frase}.", "url": url, "ultimo": ultimo}
+        )
     return out
+
+
+def fora(root: Path, refs: list[Periodo] | None = None) -> list[str]:
+    """The sentences of `fora_itens`, as the older readers of `fora` take them."""
+    return [i["texto"] for i in fora_itens(root, refs)]
 
 
 def operadoras(root: Path, todos: list[Evento]) -> list[dict]:
     """Active operators plus those cancelled in the last five years."""
     hoje = date.fromisoformat(snapshots.days(root)[-1])
-    fora_lista = fora(root)
     limite = hoje - timedelta(days=365 * CANCELADAS_ANOS)
     recl, beneficiarios, competencia, ano_antes = reclamacoes(root)
     listas = listas_rn623(root)
     notas, _ = idss(root)
     ress, ress_arquivo = ressarcimento(root)
+    fora_lista = fora_itens(
+        root, referencias(competencia, _ultimo_trimestre(recl), _ultima_competencia(ress))
+    )
     por_reg: dict[str, list[Evento]] = defaultdict(list)
     for e in todos:
         if e.registro:
@@ -400,7 +566,8 @@ def operadoras(root: Path, todos: list[Evento]) -> list[dict]:
                     ],
                     "eventos": [_evento_curto(e) for e in eventos_op],
                     "fontes": fontes,
-                    "fora": fora_lista,
+                    "fora": [i["texto"] for i in fora_lista],
+                    "fora_itens": fora_lista,
                 }
             )
     out.sort(key=lambda o: o["registro"])

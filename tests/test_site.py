@@ -75,6 +75,9 @@ def test_operator_data_is_published(site):
     for o in idx[:20]:
         rec = json.loads((site / "dados" / "operadora" / f"{o['registro']}.json").read_text())
         assert rec["registro"] == o["registro"] and rec["nome"] == o["nome"]
+        # `fora` stays for older readers: the same sentences as `fora_itens`, each with its source
+        assert rec["fora"] == [i["texto"] for i in rec["fora_itens"]]
+        assert all(i["url"].startswith("https://") and i["ultimo"] for i in rec["fora_itens"])
     assert (site / "dados" / "schema.md").is_file()
 
 

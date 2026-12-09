@@ -181,43 +181,123 @@ def test_clients_a_year_before_the_latest_month(tree):
     )
 
 
+REFS = operadoras.referencias("2026-09", "3T2026", "2026-10")
+GARANTIA_HEAD = "COMPETENCIA;DT_INICIO_COMPETENCIA;DT_FIM_COMPETENCIA;X\n"
+TR_HEAD = "CD_REGISTRO_ANS;CD_COMPETENCIA\n"
+
+
+def garantia(*trimestres):
+    """Rows of the coverage guarantee file, one per (start, end) quarter."""
+    return GARANTIA_HEAD + "".join(f'"T";"{i}";"{f}";1\n' for i, f in trimestres)
+
+
 def test_fora_reads_the_last_period_from_the_stored_copy(tree):
     write_day(
         tree,
         "2026-10-22",
-        {
-            operadoras.GARANTIA: "COMPETENCIA;DT_INICIO_COMPETENCIA;DT_FIM_COMPETENCIA;X\n"
-            '"1º Trim./2024";"2024-01-01";"2024-03-31";1\n'
-            '"4º Trim./2024";"2024-10-01";"2024-12-31";1\n',
-        },
+        {operadoras.GARANTIA: garantia(("2024-01-01", "2024-03-31"), ("2024-10-01", "2024-12-31"))},
+        at="2026-10-22T10:30:00Z",
     )
     write_day(
         tree,
         "2026-11-10",
-        {operadoras.TR: 'CD_REGISTRO_ANS;CD_COMPETENCIA\n"1";"2019-10"\n"1";"2019-09"\n'},
+        {operadoras.TR: TR_HEAD + '"1";"2019-10"\n"1";"2019-09"\n'},
+        at="2026-11-10T10:30:00Z",
     )
-    assert operadoras.fora(tree) == [
-        "Taxa de resolutividade: o último mês no arquivo da ANS é outubro de 2019"
-        " (cópia coletada em 10/11/2026).",
-        "Garantia de atendimento: o último trimestre no arquivo da ANS é o de outubro a dezembro"
-        " de 2024 (cópia coletada em 22/10/2026).",
-        "Penalidades aplicadas: a última decisão no arquivo da ANS é de 31/03/2025"
-        " (conferido em 22/10/2026).",
+    itens = operadoras.fora_itens(tree, REFS)
+    assert [(i["assunto"], i["ultimo"]) for i in itens] == [
+        ("taxa_de_resolutividade", "2019-10"),
+        ("garantia_de_atendimento", "4T2024"),
+        ("penalidades", "2025-03-31"),
+    ]
+    assert [i["url"] for i in itens] == [
+        f"https://example.invalid/{operadoras.TR}",
+        f"https://example.invalid/{operadoras.GARANTIA}",
+        operadoras.PENALIDADES["url"],
+    ]
+    # the comparison is with the newest current series of the same frequency: the SUS
+    # reimbursement month (2026-10) is ahead of the IGR's (2026-09)
+    textos = operadoras.fora(tree, REFS)
+    assert textos == [i["texto"] for i in itens]
+    assert textos == [
+        "Taxa de resolutividade: o último mês no arquivo da ANS (cópia coletada em 10/11/2026) é"
+        " outubro de 2019; o último mês do índice de efetivo pagamento do ressarcimento ao SUS é"
+        " outubro de 2026.",
+        "Garantia de atendimento: o último trimestre no arquivo da ANS (cópia coletada em"
+        " 22/10/2026) é o de outubro a dezembro de 2024, e o arquivo não traz os de abril a junho"
+        " e de julho a setembro de 2024; o último trimestre completo do Índice Geral de"
+        " Reclamações (IGR) é o de julho a setembro de 2026.",
+        "Penalidades aplicadas: a última decisão no arquivo da ANS (conferido em 22/10/2026) é de"
+        " 31/03/2025; o último mês do índice de efetivo pagamento do ressarcimento ao SUS é"
+        " outubro de 2026.",
     ]
 
 
-def test_fora_leaves_out_a_series_with_no_copy(tree):
+def test_fora_names_one_missing_quarter_and_the_years(tree):
+    write_day(
+        tree,
+        "2026-10-22",
+        {
+            operadoras.GARANTIA: garantia(
+                ("2022-10-01", "2022-12-31"),
+                ("2023-04-01", "2023-06-30"),
+                ("2023-07-01", "2023-09-30"),
+            )
+        },
+    )
+    assert "e o arquivo não traz o de janeiro a março de 2023;" in operadoras.fora(tree, REFS)[0]
+    write_day(
+        tree,
+        "2026-10-23",
+        {operadoras.GARANTIA: garantia(("2022-04-01", "2022-06-30"), ("2023-07-01", "2023-09-30"))},
+    )
+    assert (
+        "e o arquivo não traz os de julho a setembro de 2022, de outubro a dezembro de 2022, de"
+        " janeiro a março de 2023 e de abril a junho de 2023;"
+    ) in operadoras.fora(tree, REFS)[0]
+
+
+def test_fora_leaves_out_a_series_that_resumed(tree):
+    write_day(
+        tree,
+        "2026-11-10",
+        {
+            # a gap, then the ANS resumed: the newest month is one behind the IGR's
+            operadoras.TR: TR_HEAD + '"1";"2019-10"\n"1";"2026-09"\n',
+            # the newest quarter is the IGR's closed one
+            operadoras.GARANTIA: garantia(
+                ("2024-10-01", "2024-12-31"), ("2026-07-01", "2026-09-30")
+            ),
+        },
+    )
+    assert [i["assunto"] for i in operadoras.fora_itens(tree, REFS)] == ["penalidades"]
+    # one month behind is not stopped; two months are
+    assert [
+        i["assunto"]
+        for i in operadoras.fora_itens(tree, operadoras.referencias("2025-04", None, None))
+    ] == []
+    assert [
+        i["assunto"]
+        for i in operadoras.fora_itens(tree, operadoras.referencias("2025-05", None, None))
+    ] == ["penalidades"]
+
+
+def test_fora_leaves_out_a_series_with_no_copy_or_nothing_to_compare(tree):
     write_day(tree, "2026-10-22", {"outro.csv": "x"})
-    assert operadoras.fora(tree) == [
-        "Penalidades aplicadas: a última decisão no arquivo da ANS é de 31/03/2025"
-        " (conferido em 22/10/2026).",
-    ]
+    assert [i["assunto"] for i in operadoras.fora_itens(tree, REFS)] == ["penalidades"]
+    assert operadoras.fora_itens(tree, []) == []
 
 
 def test_fora_on_the_frozen_tree(congelados):
-    assert operadoras.fora(congelados)[:2] == [
-        "Taxa de resolutividade: o último mês no arquivo da ANS é outubro de 2019"
-        " (cópia coletada em 22/10/2026).",
-        "Garantia de atendimento: o último trimestre no arquivo da ANS é o de outubro a dezembro"
-        " de 2024 (cópia coletada em 22/10/2026).",
+    itens = operadoras.fora_itens(congelados)
+    assert [i["assunto"] for i in itens] == [
+        "taxa_de_resolutividade",
+        "garantia_de_atendimento",
+        "penalidades",
     ]
+    assert all(i["url"].startswith("https://dadosabertos.ans.gov.br/") for i in itens)
+    assert itens[1]["texto"].startswith(
+        "Garantia de atendimento: o último trimestre no arquivo da ANS (cópia coletada em"
+        " 22/10/2026) é o de outubro a dezembro de 2024, e o arquivo não traz os de abril a junho"
+        " e de julho a setembro de 2024;"
+    )

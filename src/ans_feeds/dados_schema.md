@@ -46,7 +46,8 @@ Os campos do índice, mais:
 | `eventos` | cancelamento, registro, direção técnica e portabilidade: `{tipo, id, data, titulo}`, do mais recente ao mais antigo |
 | `fontes` | URL de cada conjunto de dados usado |
 | `feed` | URL do feed Atom da operadora (`/operadora/<registro>.xml`): os eventos, uma entrada por trimestre de reclamações e uma por ano do IDSS; as entradas apontam para `https://saude.abelhaninja.de/plano/<registro>/` |
-| `fora` | indicadores que existem mas a ANS parou de atualizar: frases prontas para mostrar, cada uma com o último período do arquivo da ANS e o dia da cópia lida (`cópia coletada em DD/MM/AAAA`) ou da conferência à mão (`conferido em DD/MM/AAAA`, para as penalidades, cujo arquivo não é guardado). Um indicador sem cópia guardada fica fora da lista |
+| `fora` | as frases de `fora_itens` (`texto`), na mesma ordem: a lista de antes, que fica para quem já lê |
+| `fora_itens` | indicadores que existem mas a ANS parou de atualizar: `{assunto, texto, url, ultimo}`. `assunto` é `taxa_de_resolutividade`, `garantia_de_atendimento` ou `penalidades`; `url` é o arquivo da ANS da série; `ultimo` é o último período no arquivo: mês `AAAA-MM` (taxa de resolutividade), trimestre `nTAAAA` (garantia de atendimento, como `reclamacoes[].trimestre`) ou o dia da última decisão `AAAA-MM-DD` (penalidades). **Regra de "parou":** a série entra quando o último período dela fica mais de um período atrás do último período das séries da mesma frequência que a página mostra; mensais: a taxa de resolutividade e as penalidades (pelo mês da última decisão) contra o último mês do IGR e o do índice de efetivo pagamento do ressarcimento ao SUS, o maior dos dois; trimestral: a garantia de atendimento contra o último trimestre completo do IGR (os 3 meses no arquivo). Um período atrás não conta; uma série que voltou a ser atualizada, mesmo depois de um buraco, sai da lista; sem cópia guardada da série ou sem série da mesma frequência para comparar, também fica fora. `texto` é a frase pronta para mostrar: o último período, o dia da cópia lida (`cópia coletada em DD/MM/AAAA`) ou da conferência à mão (`conferido em DD/MM/AAAA`, para as penalidades, cujo arquivo não é guardado), o período com que foi comparada e, para a garantia de atendimento, os trimestres que faltam no arquivo entre o primeiro e o último (na cópia de 22/10/2026, abril a junho e julho a setembro de 2024). Chave nova: sem ela, vale `fora` |
 
 ## `todas.json`
 
@@ -92,5 +93,5 @@ tabela é um ranking: a ordem é por data ou por registro.
 - **Classificação prudencial (S1–S4):** é um segmento por porte e perfil de risco, usado pela ANS para
   regras de capital; não é nota de saúde financeira.
 - **`PORCENTAGEM_HC`** (ressarcimento): significado não verificado.
-- **Taxa de resolutividade, garantia de atendimento e penalidades:** a ANS parou de atualizar (ver `fora`).
+- **Taxa de resolutividade, garantia de atendimento e penalidades:** a ANS parou de atualizar (ver `fora_itens`).
 - **Contatos** do cadastro (e-mail, telefone, representante): não são publicados aqui.
