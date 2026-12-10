@@ -1,0 +1,7 @@
+### Relatorio_cadop.csv (snapshots/2026-12-05 → snapshots/2026-12-09): 1099 → 1099; entraram 0, saíram 0, alterados 4
+  campos alterados: {'REGIAO_DE_COMERCIALIZACAO': 2, 'REPRESENTANTE': 1, 'CARGO_REPRESENTANTE': 1, 'ENDERECO_ELETRONICO': 1, 'LOGRADOURO': 1, 'NUMERO': 1, 'COMPLEMENTO': 1, 'BAIRRO': 1, 'CIDADE': 1, 'UF': 1, 'CEP': 1}
+  ~ 422771 {'REGIAO_DE_COMERCIALIZACAO': ('5', '4')}
+  ~ 423891 {'REPRESENTANTE': ('JANAINA LOURENCO ESTEVAO', 'DELTON PEDROSO BASTOS JUNIOR'), 'CARGO_REPRESENTANTE': ('ASSESSORA', 'PROCURADOR'), 'REGIAO_DE_COMERCIALIZACAO': ('', '2')}
+  ~ 424200 {'ENDERECO_ELETRONICO': ('leonardo@unimedicasaude.com', 'catarina.souza@alg3holding.com.br')}
+  ~ 424919 {'LOGRADOURO': ('Rua Minas Gerais', 'Avenida Francisco Matarazzo'), 'NUMERO': ('82', '1400'), 'COMPLEMENTO': ('Caixa Postal 02', 'Torre Milano - Conj 41'), 'BAIRRO': ('Ilha do Leite', 'Barra Funda'), 'CIDADE': ('Recife', 'São Paulo'), 'UF': ('PE', 'SP'), 'CEP': ('50070400', '05001903')}
+### Relatorio_cadop_canceladas.csv: sem versão nova em snapshots/2026-12-09
