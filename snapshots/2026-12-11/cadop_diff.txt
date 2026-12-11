@@ -1,0 +1,6 @@
+### Relatorio_cadop.csv (snapshots/2026-12-09 → snapshots/2026-12-11): 1099 → 1099; entraram 0, saíram 0, alterados 3
+  campos alterados: {'LOGRADOURO': 3, 'NUMERO': 3, 'COMPLEMENTO': 2, 'BAIRRO': 3, 'CEP': 3}
+  ~ 335690 {'LOGRADOURO': ('AV. BARÃO DE ITAPURA,', 'Rua José Paulino'), 'NUMERO': ('1123', '1343'), 'COMPLEMENTO': ('', '1359 UE 1359'), 'BAIRRO': ('GUANABARA', 'CENTRO'), 'CEP': ('13020901', '13013001')}
+  ~ 381144 {'LOGRADOURO': ('AVENIDA PAPA JOAO XXIII', 'Avenida Dr. Luiz Teixeira Mendes'), 'NUMERO': ('513', '1001'), 'BAIRRO': ('ZONA 02', 'Zona 4'), 'CEP': ('87010060', '87015000')}
+  ~ 411809 {'LOGRADOURO': ('AV. FRANCISCO MARTINS BASTOS ', 'Rua Conde de Porto Alegre'), 'NUMERO': ('80', '384'), 'COMPLEMENTO': ('', 'Sala 503'), 'BAIRRO': ('SANTA TEREZA ', 'Centro'), 'CEP': ('96201650', '96200330')}
+### Relatorio_cadop_canceladas.csv: sem versão nova em snapshots/2026-12-11
