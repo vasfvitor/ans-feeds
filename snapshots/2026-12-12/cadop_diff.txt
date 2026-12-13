@@ -1,0 +1,4 @@
+### Relatorio_cadop.csv (snapshots/2026-12-11 → snapshots/2026-12-12): 1099 → 1099; entraram 0, saíram 0, alterados 1
+  campos alterados: {'REPRESENTANTE': 1}
+  ~ 419133 {'REPRESENTANTE': ('ELI PINTO DE MELO JÚNIOR', 'FAGNER JOSÉ RODRIGUES')}
+### Relatorio_cadop_canceladas.csv: sem versão nova em snapshots/2026-12-12
