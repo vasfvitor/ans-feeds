@@ -1,0 +1,6 @@
+### Relatorio_cadop.csv (snapshots/2026-12-15 → snapshots/2026-12-16): 1099 → 1099; entraram 0, saíram 0, alterados 3
+  campos alterados: {'REPRESENTANTE': 2, 'NUMERO': 1, 'COMPLEMENTO': 1, 'CEP': 1}
+  ~ 342807 {'REPRESENTANTE': ('JOSÉ SEBASTIÃO PEDROSA', 'GUILHERME SPERANDIO VENTURA')}
+  ~ 346659 {'REPRESENTANTE': ('WILLIAM HUANG', 'DAYLTON JOSÉ ATAÍDE GOMES')}
+  ~ 420280 {'NUMERO': ('457', '463'), 'COMPLEMENTO': ('8º andar - cj, D', '3º andar - cj, A'), 'CEP': ('01404100', '01404902')}
+### Relatorio_cadop_canceladas.csv: sem versão nova em snapshots/2026-12-16
