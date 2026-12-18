@@ -1,0 +1,4 @@
+### Relatorio_cadop.csv (snapshots/2026-12-17 → snapshots/2026-12-18): 1098 → 1098; entraram 0, saíram 0, alterados 1
+  campos alterados: {'REGIAO_DE_COMERCIALIZACAO': 1}
+  ~ 312363 {'REGIAO_DE_COMERCIALIZACAO': ('4', '3')}
+### Relatorio_cadop_canceladas.csv: sem versão nova em snapshots/2026-12-18
