@@ -1,0 +1,5 @@
+### Relatorio_cadop.csv (snapshots/2026-12-18 → snapshots/2026-12-19): 1098 → 1099; entraram 1, saíram 0, alterados 1
+  + 425168 PLENA SAUDE PLANOS INTEGRADOS LTDA  2026-12-14 
+  campos alterados: {'ENDERECO_ELETRONICO': 1}
+  ~ 422681 {'ENDERECO_ELETRONICO': ('presidencia@gocaresaude.com.br', 'regulatorio@gocaresaude.com.br')}
+### Relatorio_cadop_canceladas.csv: sem versão nova em snapshots/2026-12-19
