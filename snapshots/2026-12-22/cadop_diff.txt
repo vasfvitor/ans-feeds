@@ -1,0 +1,4 @@
+### Relatorio_cadop.csv (snapshots/2026-12-19 → snapshots/2026-12-22): 1099 → 1099; entraram 0, saíram 0, alterados 1
+  campos alterados: {'REPRESENTANTE': 1}
+  ~ 418552 {'REPRESENTANTE': ('MAURICIO DA SILVA LOPES', 'EDUARDO RIBEIRO FARIA DE OLIVEIRA')}
+### Relatorio_cadop_canceladas.csv: sem versão nova em snapshots/2026-12-22
