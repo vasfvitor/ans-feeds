@@ -20,7 +20,8 @@ technical direction, special portability) from the committed snapshots. The rese
   `robots.txt` does not block `/ans`; it answers 200 to `curl`, measured on 2026-10-22). Since
   2026-11-21 `www.gov.br` resets the TLS handshake from GitHub's runners (`curl: (35) Recv failure:
   Connection reset by peer`, run 45276519530) while it still answers 200 from the laptop: the RN 623
-  lists and the special-portability page fail in CI every day until that changes.
+  lists and the special-portability page failed in CI every day until 2026-12-02, when the fetches worked
+  again (issue #2 closed itself). If it comes back, `snapshots/FALHAS.tsv` lists the sources that failed.
 - Respect `robots.txt`: `www.ans.gov.br` and `www.in.gov.br` (DOU) are `Disallow: /`. The
   `index.php?option=…` queries, `component/legislacao` (RO and RN texts) and the DOU search stay out of
   any automation; record the link, do not scrape.
