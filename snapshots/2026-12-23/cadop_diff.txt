@@ -1,0 +1,8 @@
+### Relatorio_cadop.csv (snapshots/2026-12-22 → snapshots/2026-12-23): 1099 → 1098; entraram 0, saíram 1, alterados 2
+  - 423777 FEBRAFITE SAUDE
+  campos alterados: {'TELEFONE': 1, 'FAX': 1, 'COMPLEMENTO': 1}
+  ~ 407241 {'TELEFONE': ('9292', '37332022'), 'FAX': ('37332022', '')}
+  ~ 417106 {'COMPLEMENTO': ('SALA COMERCIAL 2011', 'SALA 2011')}
+### Relatorio_cadop_canceladas.csv (snapshots/2026-12-17 → snapshots/2026-12-23): 3089 → 3090; entraram 1, saíram 0, alterados 0
+  + 423777 FEBRAFITE SAUDE 2026-12-19 Pedido de cancelamento
+  campos alterados: {}
